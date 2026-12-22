@@ -38,13 +38,12 @@
                 <nav id="toc">Table of Content</nav>
             </div>
             <nav id="toc-element" >
-                <div>About Piracy</div>
-                <div>Precautions</div>
-                <div>Torrenting/Repacks</div>
-                <div>Direct Downloading</div>
-                <div>Common Issues</div>
-                <div>Untrusted Sites</div>
-                <div>About Me</div>
+                <div id="about-toc">About Piracy</div>
+                <div id="precaution-toc">Precautions</div>
+                <div id="torrenting-toc">Torrenting/Repacks</div>
+                <div id="ddl-toc">Direct Downloading</div>
+                <div id="issues-toc">Common Issues</div>
+                <div id="untrusted-toc">Untrusted Sites</div>
             </nav>
         </div>
 
@@ -377,27 +376,122 @@
     </footer>
 </main>
 <script>
-    let lastScrollTop = window.scrollY;
+    (() => {
+        const navigation = document.getElementById('navigation-top');
 
-    const navigation = document.getElementById('navigation-top');
+        if (!navigation) return;
 
-    window.addEventListener('scroll', () => {
+        const SCROLL_THRESHOLD = 6;
+        const HIDE_AFTER = 100;
+        const SCROLL_END_DELAY = 200;
 
-        const currentScrollTop = window.scrollY;
+        let lastScrollTop = window.scrollY;
+        let isProgrammaticScroll = false;
+        let isTicking = false;
+        let scrollEndTimer;
 
-        if (currentScrollTop > lastScrollTop + 5 && currentScrollTop > 100) {
-            // Scrolling down: Hide navigation
-            navigation.classList.add('nav-hidden');
+        function getScrollPosition() {
+            return Math.max(0, window.scrollY);
         }
 
-        else if (currentScrollTop < lastScrollTop - 5 || currentScrollTop <= 0) {
-            // Scrolling up: Show navigation
+        function showNavigation() {
             navigation.classList.remove('nav-hidden');
         }
 
-        lastScrollTop = currentScrollTop;
+        function hideNavigation() {
+            navigation.classList.add('nav-hidden');
+        }
 
-    }, { passive: true });
+        function handleScroll() {
+            const currentScrollTop = getScrollPosition();
+
+            if (isProgrammaticScroll) {
+                lastScrollTop = currentScrollTop;
+
+                clearTimeout(scrollEndTimer);
+
+                scrollEndTimer = setTimeout(() => {
+                    isProgrammaticScroll = false;
+                    lastScrollTop = getScrollPosition();
+                }, SCROLL_END_DELAY);
+
+                return;
+            }
+
+            const scrollDifference = currentScrollTop - lastScrollTop;
+
+            if (currentScrollTop <= 0) {
+                showNavigation();
+                lastScrollTop = 0;
+                return;
+            }
+
+            if (Math.abs(scrollDifference) < SCROLL_THRESHOLD) return;
+
+            if (scrollDifference > 0 && currentScrollTop > HIDE_AFTER) {
+                hideNavigation();
+            }
+            else {
+                showNavigation();
+            }
+
+            lastScrollTop = currentScrollTop;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!isTicking) {
+                window.requestAnimationFrame(() => {
+                    handleScroll();
+                    isTicking = false;
+                });
+
+                isTicking = true;
+            }
+        }, { passive: true });
+
+
+        const tocSections = {
+            'about-toc': 'about-piracy',
+            'precaution-toc': 'precautions',
+            'torrenting-toc': 'torrenting',
+            'ddl-toc': 'ddl',
+            'issues-toc': 'common-fixes',
+            'untrusted-toc': 'untrusted'
+        };
+
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+
+            if (!section) return;
+
+            isProgrammaticScroll = true;
+
+            clearTimeout(scrollEndTimer);
+
+            hideNavigation();
+
+            section.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+
+            scrollEndTimer = setTimeout(() => {
+                isProgrammaticScroll = false;
+                lastScrollTop = getScrollPosition();
+            }, SCROLL_END_DELAY);
+        }
+
+        Object.entries(tocSections).forEach(([tocId, sectionId]) => {
+            const tocElement = document.getElementById(tocId);
+
+            if (tocElement) {
+                tocElement.addEventListener('click', () => {
+                    scrollToSection(sectionId);
+                });
+            }
+        });
+
+    })();
 </script>
 </body>
 </html>
