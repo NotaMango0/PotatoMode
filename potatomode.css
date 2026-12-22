@@ -1,4 +1,3 @@
-/* Potato Mode — a light visual polish, keeping the original layout and palette. */
 :root {
     --page: #FFFEEE;
     --nav: #f4d9ab;
@@ -100,10 +99,13 @@ body {
 
 #icon-subtitle {
     position: relative;
-    bottom: 25px;
-    left: 105px;
+    bottom: 35px;
+    left: 50px;
     font-style: italic;
+    font-weight: lighter;
     color: #795b40;
+    font-family: "Black Ops One", system-ui;
+    font-size: x-large;
 }
 
 #icon-element:hover {
